@@ -20,7 +20,11 @@ module Datadog
 
         def self.add_settings!(base)
           base.class_eval do
-            settings :ci do
+            # CI Visibility owns its own configuration surface and does not route it through
+            # dd-trace-rb's configuration telemetry. skip_telemetry on the :ci subgrouping
+            # excludes every option nested under `ci.*` (including Bazel test-runner env vars
+            # such as RUNFILES_MANIFEST_FILE) from the app-started config payload.
+            settings :ci, skip_telemetry: true do
               option :enabled do |o|
                 o.type :bool
                 o.env CI::Ext::Settings::ENV_ENABLED
